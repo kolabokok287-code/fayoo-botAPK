@@ -14,8 +14,23 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: 8.7
-      - run: gradle assembleDebug
+      - name: Ouvri ZIP yo
+        run: |
+          find . -name "*.zip" -not -path "./.git/*" | while read z; do
+            unzip -o "$z" -d extracted
+          done
+          true
+      - name: Montre fichye yo
+        run: find . -not -path "./.git/*" -not -path "./extracted/*/*/*/*" | head -60
+      - name: Jwenn pwojè a
+        run: |
+          S=$(find . \( -name settings.gradle -o -name settings.gradle.kts \) -not -path "./.git/*" | head -1)
+          echo "PROJECT_DIR=$(dirname "$S")" >> $GITHUB_ENV
+      - name: Bati APK
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          if [ -f gradlew ]; then chmod +x gradlew; ./gradlew assembleDebug; else gradle assembleDebug; fi
       - uses: actions/upload-artifact@v4
         with:
           name: fayoo-bot-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: "**/build/outputs/apk/debug/*.apk"
